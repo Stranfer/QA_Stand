@@ -6,7 +6,7 @@
 *   Тестируемое приложение: Python (FastAPI), SQLite, HTML5 / CSS3.
 *   Тестирование API: Postman (позитивные/негативные тесты, поиск уязвимостей), Swagger UI.
 *   Работа с БД: DBeaver (проверка целостности данных, `INNER/LEFT JOIN`, агрегация `SUM`/`COUNT`).
-*   Анализ логов и DevTools: Git Bash (`grep`, `tail`, `cat`).
+*   Анализ логов: Git Bash (`grep`, `tail`, `cat`).
 
 ---
 
