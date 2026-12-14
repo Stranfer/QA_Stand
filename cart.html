@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин и Оформление заказа — QA Стенд</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 30px; display: flex; justify-content: center; }
+        .container { width: 800px; background: #fff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .user-panel { display: flex; align-items: center; gap: 10px; }
+        .user-badge { background: #e8f0fe; color: #1967d2; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .btn-logout { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; text-decoration: none; }
+        .btn-logout:hover { opacity: 0.9; }
+        .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px; }
+        .product-card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; text-align: center; }
+        .product-card h4 { margin: 0 0 8px 0; }
+        .price { font-weight: bold; color: #28a745; margin-bottom: 5px; }
+        .stock { font-size: 12px; color: #666; margin-bottom: 10px; }
+        .qty-input { width: 55px; padding: 5px; text-align: center; margin-right: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #00008b; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        .btn-del { background: #d93025; padding: 4px 8px; font-size: 12px; }
+        .btn-order { background: #28a745; padding: 10px 20px; font-size: 15px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
+        th { background: #fafafa; }
+        .checkout-box { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e0e0e0; }
+        .checkout-controls { display: flex; gap: 10px; align-items: center; }
+        select, input[type="text"] { padding: 7px; border: 1px solid #ccc; border-radius: 4px; }
+        .nav-link { color: #555; text-decoration: none; font-size: 14px; margin-right: 15px; }
+        #msgBox { margin-top: 10px; font-weight: 600; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h2 style="margin: 0 0 5px 0;">Каталог и Оформление заказа</h2>
+            <a href="/" class="nav-link">← Регистрация</a>
+            <a href="/login" class="nav-link">Вход</a>
+            <a href="/orders" class="nav-link">Мои заказы →</a>
+        </div>
+        <div class="user-panel">
+            <div class="user-badge" id="userInfo">Пользователь не авторизован</div>
+            <div id="authAction"></div>
+        </div>
+    </div>
+
+    <h3>Выберите товары:</h3>
+    <div class="products" id="productsGrid"></div>
+
+    <h3>Ваша корзина:</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID записи</th>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Кол-во</th>
+                <th>Сумма</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody id="cartBody">
+            <tr><td colspan="6" style="text-align:center; color:#888;">Корзина пуста</td></tr>
+        </tbody>
+    </table>
+
+    <div class="checkout-box">
+        <div class="checkout-controls">
+            <select id="deliveryType">
+                <option value="pickup">Самовывоз (0 ₽)</option>
+                <option value="courier">Курьер (500 ₽)</option>
+            </select>
+            <input type="text" id="promoCode" placeholder="Промокод (SALE10, FREE)">
+        </div>
+        <div>
+            <span style="font-size: 18px; font-weight: bold; margin-right: 15px;" id="totalSum">Итого: 0 ₽</span>
+            <button class="btn-order" onclick="checkout()">Оформить заказ</button>
+        </div>
+    </div>
+    <div id="msgBox"></div>
+</div>
+
+<script>
+    const userId = localStorage.getItem('user_id');
+    const userLogin = localStorage.getItem('user_login');
+    const authActionDiv = document.getElementById('authAction');
+
+    if (userId && userLogin) {
+        document.getElementById('userInfo').innerText = `Логин: ${userLogin} (ID: ${userId})`;
+        authActionDiv.innerHTML = `<button class="btn-logout" onclick="logout()">Выйти</button>`;
+        loadCart();
+    } else {
+        authActionDiv.innerHTML = `<a href="/login" class="btn-logout" style="background:#00008b;">Войти</a>`;
+    }
+    loadProducts();
+
+    function logout() {
+        localStorage.removeItem('user_id');
+        localStorage.removeItem('user_login');
+        localStorage.removeItem('user_role');
+        window.location.href = '/login';
+    }
+
+    async function loadProducts() {
+        const res = await fetch('/api/products');
+        const products = await res.json();
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = '';
+        products.forEach(p => {
+            grid.innerHTML += `
+                <div class="product-card">
+                    <h4>${p.name}</h4>
+                    <div class="price">${p.price} ₽</div>
+                    <div class="stock">На складе: ${p.stock} шт.</div>
+                    <input type="number" id="qty-${p.id}" class="qty-input" value="1">
+                    <button onclick="addItem(${p.id}, 'qty-${p.id}')">В корзину</button>
+                </div>
+            `;
+        });
+    }
+
+    async function addItem(productId, qtyInputId) {
+        if (!userId) {
+            alert('Сначала войдите или зарегистрируйтесь!');
+            return;
+        }
+        const qty = parseInt(document.getElementById(qtyInputId).value, 10);
+        const res = await fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: parseInt(userId, 10), product_id: productId, quantity: qty })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alert(data.detail || 'Ошибка добавления');
+        }
+        loadCart();
+    }
+
+    async function loadCart() {
+        const res = await fetch(`/api/cart/${userId}`);
+        const items = await res.json();
+        const tbody = document.getElementById('cartBody');
+        tbody.innerHTML = '';
+
+        let total = 0;
+        if (items.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">Корзина пуста</td></tr>';
+        } else {
+            items.forEach(item => {
+                const rowSum = item.price * item.quantity;
+                total += rowSum;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.product_name}</td>
+                        <td>${item.price} ₽</td>
+                        <td>${item.quantity}</td>
+                        <td>${rowSum} ₽</td>
+                        <td><button class="btn-del" onclick="deleteItem(${item.id})">Удалить</button></td>
+                    </tr>
+                `;
+            });
+        }
+        document.getElementById('totalSum').innerText = `Итого (без доставки): ${total} ₽`;
+    }
+
+    async function deleteItem(itemId) {
+        await fetch(`/api/cart/${itemId}`, { method: 'DELETE' });
+        loadCart();
+    }
+
+    async function checkout() {
+        if (!userId) {
+            alert('Сначала войдите в аккаунт!');
+            return;
+        }
+        const msgBox = document.getElementById('msgBox');
+        const delivery = document.getElementById('deliveryType').value;
+        const promo = document.getElementById('promoCode').value;
+
+        const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: parseInt(userId, 10), delivery_type: delivery, promo_code: promo })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            msgBox.style.color = 'green';
+            msgBox.innerText = `${data.message} Номер заказа: #${data.order_id}. Итоговая сумма: ${data.total_price} ₽`;
+            loadCart();
+            loadProducts();
+        } else {
+            msgBox.style.color = 'red';
+            msgBox.innerText = 'Ошибка: ' + (data.detail || 'Не удалось оформить заказ');
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация пользователя</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 380px;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+        /* Контейнер для плавающего лейбла */
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px 12px 10px 12px;
+            font-size: 15px;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            box-sizing: border-box;
+            background: transparent;
+            transition: border-color 0.2s;
+        }
+        /* 4.1 Активное поле подсвечивается border темно-синего цвета */
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #00008b;
+        }
+        /* 4.4 Наименование активного поля сдвигается наверх */
+        .input-group label {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #ffffff;
+            padding: 0 4px;
+            color: #777;
+            font-size: 14px;
+            pointer-events: none;
+            transition: 0.2s ease all;
+        }
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label,
+        .input-group select:focus ~ label,
+        .input-group select:valid ~ label {
+            top: 0;
+            font-size: 12px;
+            color: #00008b;
+        }
+        /* 4.2 Обязательные поля обозначаются знаком * */
+        .req {
+            color: #d93025;
+        }
+        .section-label {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .dob-row {
+            display: flex;
+            gap: 10px;
+        }
+        .dob-row .input-group {
+            flex: 1;
+        }
+        .dob-row .input-group.month-col {
+            flex: 1.6;
+        }
+        /* 4.3 Кнопка меняет цвет с серого на зеленый */
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #9e9e9e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 5px;
+        }
+        button.active-btn {
+            background-color: #28a745;
+        }
+        button.active-btn:hover {
+            background-color: #218838;
+        }
+        .error-text {
+            color: #d93025;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+        #serverResult {
+            margin-top: 15px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Регистрация</h2>
+    <form id="regForm" novalidate>
+        <!-- 1.1 Логин -->
+        <div class="input-group">
+            <input type="text" id="login" placeholder=" " required>
+            <label for="login">Логин <span class="req">*</span></label>
+            <div class="error-text" id="loginError"></div>
+        </div>
+
+        <!-- 1.2 Пароль -->
+        <div class="input-group">
+            <input type="password" id="password" placeholder=" " required>
+            <label for="password">Пароль <span class="req">*</span></label>
+            <div class="error-text" id="passwordError"></div>
+        </div>
+
+        <!-- 1.3 Повторите пароль -->
+        <div class="input-group">
+            <input type="password" id="confirmPassword" placeholder=" " required>
+            <label for="confirmPassword">Повторите пароль <span class="req">*</span></label>
+            <div class="error-text" id="confirmError"></div>
+        </div>
+
+        <!-- 2.1 Выбор пола -->
+        <div class="input-group">
+            <select id="gender" required>
+                <option value="" disabled selected hidden></option>
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
+            </select>
+            <label for="gender">Пол <span class="req">*</span></label>
+            <div class="error-text" id="genderError"></div>
+        </div>
+
+        <!-- 2.2 Электронная почта -->
+        <div class="input-group">
+            <input type="email" id="email" placeholder=" " required>
+            <label for="email">Электронная почта <span class="req">*</span></label>
+            <div class="error-text" id="emailError"></div>
+        </div>
+
+        <!-- 3. Дата рождения -->
+        <span class="section-label">Дата рождения <span class="req">*</span></span>
+        <div class="dob-row">
+            <div class="input-group">
+                <input type="text" id="dobDay" placeholder=" " maxlength="2" required>
+                <label for="dobDay">День <span class="req">*</span></label>
+            </div>
+            <div class="input-group month-col">
+                <select id="dobMonth" required>
+                    <option value="" disabled selected hidden></option>
+                    <option value="1">Январь</option>
+                    <option value="2">Февраль</option>
+                    <option value="3">Март</option>
+                    <option value="4">Апрель</option>
+                    <option value="5">Май</option>
+                    <option value="6">Июнь</option>
+                    <option value="7">Июль</option>
+                    <option value="8">Август</option>
+                    <option value="9">Сентябрь</option>
+                    <option value="10">Октябрь</option>
+                    <option value="11">Ноябрь</option>
+                    <option value="12">Декабрь</option>
+                </select>
+                <label for="dobMonth">Месяц <span class="req">*</span></label>
+            </div>
+            <div class="input-group">
+                <input type="text" id="dobYear" placeholder=" " maxlength="4" required>
+                <label for="dobYear">Год <span class="req">*</span></label>
+            </div>
+        </div>
+        <div class="error-text" id="dobError" style="margin-top: -12px; margin-bottom: 12px;"></div>
+
+        <button type="submit" id="submitBtn">Регистрация</button>
+    </form>
+    <div id="serverResult"></div>
+    <div style="margin-top: 15px; text-align: center; font-size: 14px; color: #555;">
+        Уже есть аккаунт? <a href="/login" style="color: #1967d2; text-decoration: none; font-weight: 500;">Войти</a>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('regForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const requiredIds = ['login', 'password', 'confirmPassword', 'gender', 'email', 'dobDay', 'dobMonth', 'dobYear'];
+
+    // Проверка заполненности всех обязательных полей для смены цвета кнопки (п. 4.3)
+    function checkAllFilled() {
+        const allFilled = requiredIds.every(id => {
+            const val = document.getElementById(id).value.trim();
+            return val !== '';
+        });
+        if (allFilled) {
+            submitBtn.classList.add('active-btn');
+        } else {
+            submitBtn.classList.remove('active-btn');
+        }
+    }
+
+    requiredIds.forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', checkAllFilled);
+        el.addEventListener('change', checkAllFilled);
+    });
+
+    function showError(elementId, message) {
+        const el = document.getElementById(elementId);
+        el.innerText = message;
+        el.style.display = 'block';
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error-text').forEach(el => {
+            el.style.display = 'none';
+            el.innerText = '';
+        });
+        document.getElementById('serverResult').innerText = '';
+    }
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        clearErrors();
+        let isValid = true;
+
+        const login = document.getElementById('login').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const gender = document.getElementById('gender').value;
+        const email = document.getElementById('email').value;
+        const dobDay = document.getElementById('dobDay').value;
+        const dobMonth = document.getElementById('dobMonth').value;
+        const dobYear = document.getElementById('dobYear').value;
+
+        // 1.1 Валидация логина
+        const loginRegex = /^[a-zA-Zа-яА-ЯёЁ0-9\-_@]+$/;
+        if (login.length < 5 || login.length >= 20) {
+            showError('loginError', 'Логин должен быть от 5 до 20 символов');
+            isValid = false;
+        } else if (!loginRegex.test(login)) {
+            showError('loginError', 'Недопустимые символы в логине');
+            isValid = false;
+        }
+
+        // 1.2 Валидация пароля
+        if (password.length < 6 || password.length > 33) {
+            showError('passwordError', 'Пароль должен быть от 6 до 33 символов');
+            isValid = false;
+        }
+
+        // 1.3 Повтор пароля
+        if (password !== confirmPassword) {
+            showError('confirmError', 'Пароли не совпадают');
+            isValid = false;
+        }
+
+        // 2.1 Пол
+        if (!gender) {
+            showError('genderError', 'Выберите пол');
+            isValid = false;
+        }
+        // 2.2 Почта (домены @yandex.ru, @mail.ru, @gmail.com)
+        const emailRegex = /^[a-zA-Z0-9._-]+@(yandex.ru|mail.ru|gmail.com)$/;
+        if (!emailRegex.test(email)) {
+            showError('emailError', 'Разрешены только домены @yandex.ru, @mail.ru, @gmail.com');
+            isValid = false;
+        }
+
+        // 3. Дата рождения
+        const dayRegex = /^[0-9]{1,2}$/;
+        const yearRegex = /^[0-9]{4}$/;
+        if (!dayRegex.test(dobDay) || !dobMonth || !yearRegex.test(dobYear)) {
+            showError('dobError', 'Введите корректную дату рождения');
+            isValid = false;
+        } else {
+            const d = parseInt(dobDay, 10);
+            const m = parseInt(dobMonth, 10);
+            const y = parseInt(dobYear, 10);
+            const currentYear = new Date().getFullYear();
+
+            if (d < 1 || d > 31) {
+                showError('dobError', 'День должен быть от 1 до 31');
+                isValid = false;
+            } else if (currentYear - y > 90 || y > currentYear) {
+                showError('dobError', 'Максимальный возраст для регистрации — 90 лет');
+                isValid = false;
+            }
+        }
+
+        if (!isValid) return;
+
+        // Отправка на сервер
+        const payload = {
+            login: login,
+            password: password,
+            gender: gender,
+            email: email,
+            birth_date: `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}`
+        };
+
+        const resultDiv = document.getElementById('serverResult');
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                localStorage.setItem('user_id', data.id);
+                localStorage.setItem('user_login', data.login);
+                resultDiv.style.color = 'green';
+                resultDiv.innerText = data.message + ' Переходим в корзину...';
+                setTimeout(() => {
+                    window.location.href = '/cart';
+                }, 1000);
+            } else {
+                resultDiv.style.color = 'red';
+                resultDiv.innerText = 'Ошибка: ' + (data.detail || 'Ошибка регистрации');
+            }
+        } catch (err) {
+            resultDiv.style.color = 'red';
+            resultDiv.innerText = 'Ошибка соединения с сервером';
+        }
+    });
+</script>
+
+</body>
+</html>
+

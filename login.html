@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему — QA Стенд</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 380px;
+        }
+        h2 { margin-top: 0; margin-bottom: 20px; text-align: center; color: #333; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; color: #555; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 15px;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus { border-color: #00008b; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #00008b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        button:hover { opacity: 0.9; }
+        .links {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .links a { color: #1967d2; text-decoration: none; }
+        #loginResult {
+            margin-top: 15px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Вход в аккаунт</h2>
+    <form id="loginForm" novalidate>
+        <div class="input-group">
+            <label for="email">Электронная почта:</label>
+            <input type="email" id="email" placeholder="example@mail.ru" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" placeholder="Введите пароль" required>
+        </div>
+        <button type="submit">Войти</button>
+    </form>
+    <div id="loginResult"></div>
+    <div class="links">
+        Нет аккаунта? <a href="/">Зарегистрироваться</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const resultDiv = document.getElementById('loginResult');
+        resultDiv.innerText = '';
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, password: password })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                localStorage.setItem('user_id', data.id);
+                localStorage.setItem('user_login', data.login);
+                localStorage.setItem('user_role', data.role);
+                resultDiv.style.color = 'green';
+                resultDiv.innerText = data.message + ' Переходим в магазин...';
+                setTimeout(() => {
+                    window.location.href = '/cart';
+                }, 800);
+            } else {
+                resultDiv.style.color = 'red';
+                resultDiv.innerText = 'Ошибка: ' + (data.detail || 'Неверные данные');
+            }
+        } catch (err) {
+            resultDiv.style.color = 'red';
+            resultDiv.innerText = 'Ошибка соединения с сервером';
+        }
+    });
+</script>
+
+</body>
+</html>

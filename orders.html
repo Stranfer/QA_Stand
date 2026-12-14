@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заказы — QA Стенд</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 30px; display: flex; justify-content: center; }
+        .container { width: 800px; background: #fff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .user-badge { background: #e8f0fe; color: #1967d2; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .nav-link { color: #555; text-decoration: none; font-size: 14px; margin-right: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
+        th { background: #fafafa; }
+        .status-badge { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #e8f0fe; color: #1967d2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h2 style="margin: 0 0 5px 0;">Мои заказы</h2>
+            <a href="/cart" class="nav-link">← Вернуться в корзину</a>
+        </div>
+        <div class="user-badge" id="userInfo">Пользователь не авторизован</div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID заказа</th>
+                <th>Доставка</th>
+                <th>Промокод</th>
+                <th>Итого</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const userId = localStorage.getItem('user_id');
+    const userLogin = localStorage.getItem('user_login');
+
+    async function loadOrders() {
+        const tbody = document.getElementById('ordersBody');
+        if (!userId) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">Сначала войдите в аккаунт</td></tr>';
+            return;
+        }
+
+        document.getElementById('userInfo').innerText = `Логин: ${userLogin} (ID: ${userId})`;
+
+        const res = await fetch(`/api/orders?user_id=${userId}`);
+        const orders = await res.json();
+        tbody.innerHTML = '';
+
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">У вас пока нет заказов</td></tr>';
+            return;
+        }
+
+        orders.forEach(o => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>#${o.id}</td>
+                    <td>${o.delivery_type}</td>
+                    <td>${o.promo_code || '—'}</td>
+                    <td>${o.total_price} ₽</td>
+                    <td><span class="status-badge">${o.status}</span></td>
+                </tr>
+            `;
+        });
+    }
+
+    loadOrders();
+</script>
+
+</body>
+</html>
