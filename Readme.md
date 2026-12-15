@@ -33,20 +33,22 @@
 
 ## Как запустить стенд локально
 
-1. Клонируйте репозиторий и перейдите в папку проекта:
-   ```bash
-   git clone <ссылка_на_ваш_репозиторий>
-   cd <папка_проекта>
-   ```
-2. Установите зависимости:
-   ```bash
-   pip install fastapi uvicorn dnspython
-   ```
-3. Запустите локальный сервер:
-   ```bash
-   uvicorn main:app --reload
-   ```
-4. Откройте в браузере:
-   * **Приложение:** `http://localhost:8000`
-   * **Swagger API Docs:** `http://localhost:8000/docs`
+1. Скачайте проект на компьютер и откройте его папку в терминале:
+```bash
+git clone https://github.com
+cd QA_Stand
+```
 
+2. Установите нужные библиотеки для запуска сервера:
+```bash
+pip install fastapi uvicorn dnspython
+```
+
+3. Запустите локальный сервер:
+```bash
+uvicorn main:app --reload
+```
+
+4. Откройте в браузере:
+* **Сам интернет-магазин:** `http://localhost:8000`
+* **Документация API (Swagger):** `http://localhost:8000/docs`
