@@ -35,7 +35,7 @@
 
 1. Скачайте проект на компьютер и откройте его папку в терминале:
 ```bash
-git clone https://github.com
+git clone https://github.com/Stranfer/QA_Stand
 cd QA_Stand
 ```
 
